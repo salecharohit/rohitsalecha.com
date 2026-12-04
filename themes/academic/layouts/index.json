@@ -28,7 +28,8 @@
     {{/* Correct the title and URL for author profile pages. */}}
     {{- if eq .Section "authors" -}}
       {{- $title = .Params.name -}}
-      {{- $username := path.Base (path.Split .Path).Dir -}}
+      {{- $username := path.Base .Path -}}
+      {{- with .File }}{{ $username = path.Base .Dir }}{{ end -}}
       {{- with site.GetPage (printf "/authors/%s" $username) -}}
         {{- $permalink = .Permalink -}}
         {{- $rel_permalink = .RelPermalink -}}
