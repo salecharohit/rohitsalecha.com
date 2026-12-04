@@ -69,27 +69,10 @@ Four rules make it work:
 
 1. **One service, one bundle.** Don't group by team.
 2. **Everything inside inherits the bundle's identity.** Resources carry the bundle's attributes, and pipelines run as the bundle. Nothing is configured resource by resource.
-3. **Open inside, closed across.** Resources inside a bundle can reach each other. Access across bundles is denied by default, and opens only for the bundles listed as `consumers` in the manifest.
+3. **Open inside, closed across.** Resources inside a bundle can reach each other. Access across bundles is denied by default, and opens only for the bundles its manifest allows to call it.
 4. **Owners run the inside; the centre governs the edge.** The owning team manages access within the bundle. Central security owns a small set of guardrails at the edge.
 
-A bundle is described once, in a manifest that lives with the owning team. The registry records every manifest and is the inventory of every bundle:
-
-```yaml
-bundle_id: checkout-auth
-bundle_type: team                # team | personal
-owner_team: payments             # maps to the identity-provider attribute team=payments
-compliance_class: pci            # required for prod; triggers extra guardrails
-repositories:
-  - org/checkout-api
-  - org/checkout-worker
-  - org/checkout-infra
-depends_on:                      # resolved into every snapshot (see below)
-  - bundle: payments-gateway
-    artifact: gateway-client
-    range: "^1.4"
-consumers:                       # bundles allowed to call this one's runtime APIs
-  - bundle: shopping-cart
-```
+A bundle is described once, in a manifest that lives with the owning team. It records the repos that belong to the bundle, the team that owns it, what it depends on and which other bundles may call it. For example, the `checkout-auth` bundle depends on `gateway-client`, a library published by the `payments-gateway` bundle. The registry records every manifest and is the inventory of every bundle.
 
 ## ABAC: one policy instead of thousands
 
@@ -144,7 +127,7 @@ The attributes and permissions are the mechanism. The point is the **operating m
 | What services exist, and which bundle each belongs to | **Owning team** |
 | Who gets which permissions inside the bundle, including outside reviewers | **Owning team** |
 | When to take a dependency update or ship a release | **Owning team** |
-| Which other bundles may call this one (the `consumers` list) | **Owning team** |
+| Which other bundles may call this one | **Owning team** |
 | The attribute vocabulary, manifest schema, registry and templates | Platform team |
 | The guardrails every bundle must satisfy | Central security |
 | Quarterly review of each bundle's permissions and policies | Audit team |
